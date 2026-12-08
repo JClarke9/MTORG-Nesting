@@ -136,13 +136,13 @@ confint(RWBL1.results$S.time, level = 0.85)
 RWBL2.run <- function()
 {
   # 1. DSR varies with time
-  S.quad = list(formula = ~1 + Time + I(Time^2))
+  S.time = list(formula = ~1 + Time)
   
   # 2. DSR varies with nest stage
-  S.stage = list(formula = ~1 + Time + I(Time^2) + Nestling)
+  S.stage = list(formula = ~1 + Time + Nestling)
   
   # 3. DSR varies with nest age
-  S.age = list(formula = ~1 + Time + I(Time^2) + NestAge)
+  S.age = list(formula = ~1 + Time + NestAge)
   
   RWBL.model.list = create.model.list("Nest")
   RWBL2.results = mark.wrapper(RWBL.model.list,
@@ -164,10 +164,10 @@ confint(RWBL2.results$S.stage, level = 0.85)
 RWBL3.run <- function()
 {
   # 1. DSR varies with year
-  S.stage = list(formula = ~1 + Time + I(Time^2) + Nestling)
+  S.stage = list(formula = ~1 + Time + Nestling)
   
   # 2. DSR varies with BHCO number
-  S.bhcon = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum)
+  S.bhcon = list(formula = ~1 + Time + Nestling + BHCONum)
   
   RWBL.model.list = create.model.list("Nest")
   RWBL3.results = mark.wrapper(RWBL.model.list,
@@ -189,13 +189,13 @@ confint(RWBL3.results$S.bhcon, level = 0.85)
 RWBL4.run <- function()
 {
   # 1. DSR varies with BHCO number
-  S.bhcon = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum)
+  S.bhcon = list(formula = ~1 + Time + Nestling + BHCONum)
   
   # 2. DSR varies with the number of days a nest experienced grazing
-  S.grazed = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + grazed)
+  S.grazed = list(formula = ~1 + Time + Nestling + BHCONum + grazed)
   
   # 3. DSR varies with the previous Year + Nestlings grazing intensity
-  S.pDoD = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + pDoD)
+  S.pDoD = list(formula = ~1 + Time + Nestling + BHCONum + pDoD)
   
   RWBL.model.list = create.model.list("Nest")
   RWBL4.results = mark.wrapper(RWBL.model.list,
@@ -216,37 +216,37 @@ confint(RWBL4.results$S.bhcon, level = 0.85)
 RWBL5.run <- function()
 {
   # 1. DSR varies with BHCO number
-  S.bhcon = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum)
+  S.bhcon = list(formula = ~1 + Time + Nestling + BHCONum)
   
   # 2. DSR varies with KBG
-  S.kbg = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + KBG)
+  S.kbg = list(formula = ~1 + Time + Nestling + BHCONum + KBG)
   
   # 3. DSR varies with Smooth Brome (correlated with KBG and Litter Depth)
-  S.brome = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + SmoothB)
+  S.brome = list(formula = ~1 + Time + Nestling + BHCONum + SmoothB)
   
   # 4. DSR varies with Litter (correlated with KBG) - NA values
-  # S.lit = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + Litter)
+  # S.lit = list(formula = ~1 + Time + Nestling + BHCONum + Litter)
   
   # 5. DSR varies with Bare - NA values
-  # S.bare = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + Bare)
+  # S.bare = list(formula = ~1 + Time + Nestling + BHCONum + Bare)
   
   # 6. DSR varies with Forb
-  S.forb = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + Forb)
+  S.forb = list(formula = ~1 + Time + Nestling + BHCONum + Forb)
   
   # 7. DSR varies with Grasslike  (correlated with KBG)
-  S.grass = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + Grasslike)
+  S.grass = list(formula = ~1 + Time + Nestling + BHCONum + Grasslike)
   
   # 8. DSR varies with Woody
-  S.woody = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + Woody)
+  S.woody = list(formula = ~1 + Time + Nestling + BHCONum + Woody)
   
   # 9. DSR varies with Litter Depth (correlated with VOR) - NA values
-  # S.litdep = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + LitterD)
+  # S.litdep = list(formula = ~1 + Time + Nestling + BHCONum + LitterD)
   
   # 10. DSR varies with Veg Height (correlated with VOR)
-  S.height = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + Veg.Height)
+  S.height = list(formula = ~1 + Time + Nestling + BHCONum + Veg.Height)
   
   # 11. DSR varies with VOR
-  S.vor = list(formula = ~1 + Time + I(Time^2) + Nestling + BHCONum + VOR)
+  S.vor = list(formula = ~1 + Time + Nestling + BHCONum + VOR)
   
   RWBL.model.list = create.model.list("Nest")
   RWBL5.results = mark.wrapper(RWBL.model.list,

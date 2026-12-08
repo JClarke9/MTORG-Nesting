@@ -901,7 +901,7 @@ sigdif <- bind_rows(sigdif_mall,
                                      color = "black"),
          strip.text.x = element_text(family = "my_font", 
                                      size = 12, 
-                                     face = "bold", 
+                                     face = "bold.italic", 
                                      color = "black"),
          strip.background = element_blank(),
          legend.background = element_blank(),
@@ -932,3 +932,9 @@ ggsave(density.plotT,
 
 write_csv(birds.trtT, "working/Birds_Treatment_Density.csv")
 
+birds.trtT |> 
+  filter(Species == "MALL") |> 
+  group_by(cTreat) |> 
+  summarize(standard.deviation = sd(estimate),
+            estimate = mean(estimate), 
+            count = n())

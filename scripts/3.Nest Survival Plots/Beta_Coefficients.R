@@ -5,6 +5,8 @@ library(tidyverse)
 library(RMark)
 library(MuMIn)
 library(ggpattern)
+library(ggtext)
+library(ggplot2)
 
 windowsFonts(my_font = windowsFont("Tahoma"))
 
@@ -108,7 +110,7 @@ RWBL.trt <- mark(RWBL.surv,
                  groups = "Nestling",
                  adjust = FALSE,
                  delete = TRUE, 
-                 model.parameters = list(S = list(formula =  ~1 + Time + I(Time^2) + Nestling + BHCONum)))
+                 model.parameters = list(S = list(formula =  ~1 + Time + Nestling + BHCONum)))
 
 GADW.trt <- mark(GADW.surv, 
                  nocc = max(GADW.surv$LastChecked), 
@@ -268,27 +270,26 @@ beta$Variable <- case_match(beta$Variable,
                             "S:Time" ~ "Time",
                             "S:I(Time^2)" ~ "Time^2",
                             "S:KBG" ~ "Kentucky Bluegrass Cover",
+                            "S:BHCONum" ~ "BHCO Eggs",
                             "S:NestAge" ~ "Nest Age",
                             "S:grazed" ~ "Days Grazed",
                             "S:pDoD" ~ "Prior Grazing Intensity",
                             "S:Forb" ~ "Forb Cover",
-                            "S:VOR" ~ "Veg Density",
+                            "S:VOR" ~ "Visual Obstruction",
                             "S:Veg.Height" ~ "Veg Height",
                             "S:SmoothB" ~ "Smooth Brome Cover")
 
 beta$Variable <- factor(beta$Variable,
-                        levels = c("Intercept", "Year 2022", "Year 2023", "Year 20224", "Time",
-                                   "Time^2", "Nest Age", "Nestling", "Prior Grazing Intensity", "Days Grazed",
+                        levels = c("Intercept", "Year 2022", "Year 2023", "Year 2024", "Time",
+                                   "Time^2", "BHCO Eggs", "Nest Age", "Nestling", "Prior Grazing Intensity", "Days Grazed",
                                    "Kentucky Bluegrass Cover", "Forb Cover", "Smooth Brome Cover", "Litter Cover",
-                                   "Bare Ground Cover", "Litter Depth", "Veg Height", "Veg Density"))
+                                   "Bare Ground Cover", "Litter Depth", "Veg Height", "Visual Obstruction"))
 
 
+# Defining Themes --------------------------------------------------------
 
 
-# Defining Theme1 -----------------------------------------------------------------------------
-
-
-my_theme1 <- theme(panel.grid.major = element_blank(),
+theme_pub <- theme(panel.grid.major = element_blank(),
                    panel.grid.minor = element_blank(),
                    panel.background = element_blank(), 
                    plot.background = element_blank(),
@@ -317,50 +318,41 @@ my_theme1 <- theme(panel.grid.major = element_blank(),
                    legend.background = element_blank(),
                    legend.position = "none")
 
-
-# Plot All Data -------------------------------------------------------------------------------
-
-
-(betaF.plot <- ggplot(beta, 
-                      aes(x = Variable,
-                          y = Coefficient,
-                          fill = factor(Species,
-                                        levels = c("WEME", "BRBL", "MODO", "CCSP", "RWBL",
-                                                   "GADW", "BWTE", "NOPI", "MALL", "NSHO")))) +
-   geom_hline(yintercept = 0,
-              color = gray(1/2), 
-              lty = 2) +
-   geom_bar(position = "dodge",
-            stat = "identity",
-            color = "black",
-            width = 0.7) +
-   scale_fill_manual(values = c("#D4A634", 
-                                "#D4A634", 
-                                "#D4A634", 
-                                "#D4A634", 
-                                "#D4A634",
-                                "#A2A4A2", 
-                                "#A2A4A2", 
-                                "#A2A4A2", 
-                                "#A2A4A2", 
-                                "#A2A4A2")) +
-   geom_errorbar(aes(ymin = lcl,
-                     ymax = ucl),
-                 position = position_dodge(0.7),
-                 width = 0.25,
-                 color = "black") +
-   my_theme1 +
-   labs(title = "Top Model Effect Sizes",
-        x = NULL,
-        fill = "Species",
-        y = expression("Beta " (beta))))
+theme_pres <- theme(panel.grid.major = element_blank(),
+                    panel.grid.minor = element_blank(),
+                    panel.background = element_blank(), 
+                    plot.background = element_blank(),
+                    axis.line = element_line(color = "white"),
+                    axis.ticks = element_line(color = "white"),
+                    plot.title = element_text(family = "my_font",
+                                              hjust = .5,
+                                              vjust = 1,
+                                              size = 30,
+                                              color = "black"),
+                    axis.title.x = element_text(family = "my_font",
+                                                size = 20,
+                                                color = "white",
+                                                vjust = 1),
+                    axis.title.y = element_text(family = "my_font",
+                                                size = 20,
+                                                color = "white",
+                                                angle = 90,
+                                                vjust = 1),
+                    axis.text.x = element_text(family = "my_font",
+                                               size = 20,
+                                               color = "black"),
+                    axis.text.y = element_text(family = "my_font",
+                                               size = 20,
+                                               color = "white"),
+                    legend.background = element_blank(),
+                    legend.position = "none")
 
 
 # Plot Data Separately ------------------------------------------------------------------------
 
 
-beta_f <- filter(beta, Variable != "Intercept" & Variable != "Year 2022" & Variable != "Year 2023" &
-                   Variable != "Time" & Variable != "Time^2" & Variable != "Nestling" & Variable != "Nest Age")
+beta_f <- filter(beta, Variable != "Intercept" & Variable != "Year 2022" & Variable != "Year 2023" & Variable != "Year 2024",
+                   Variable != "Time" & Variable != "Time^2" & Variable != "BHCO Eggs" & Variable != "Nestling" & Variable != "Nest Age")
 
 beta_f$Species <- factor(beta_f$Species,
                          levels = c("BRBL", "MODO", "CCSP",
@@ -390,115 +382,9 @@ beta_f$Group <- ifelse(beta_f$Variable %in% c("Litter Cover", "Litter Depth", "B
                                      NA)))
 
 
-(beta.plotG <- ggplot(beta_f[beta_f$Group == "Grazing",], 
-                      aes(x = Variable,
-                          y = Coefficient,
-                          fill = Species)) +
-    geom_hline(yintercept = 0,
-               color = "black", 
-               lty = 1,) +
-    geom_bar(position = "dodge",
-             stat = "identity",
-             color = "black",
-             width = 0.7) +
-    geom_errorbar(aes(ymin = lcl,
-                      ymax = ucl),
-                  position = position_dodge(0.7),
-                  width = 0.5,
-                  linewidth = 0.7,
-                  color = "black") +
-    scale_fill_manual(values = c("GADW" = "#613323")) +
-    guides(fill = guide_legend(byrow = TRUE)) +
-    my_theme1 +
-    coord_cartesian(ylim = c(-0.025, 0.10)) +
-    labs(title = "Grazing Impacts",
-         x = NULL,
-         fill = "Type",
-         y = expression("Beta " (beta))))
-
-ggsave(plot = beta.plotG,
-       filename = "outputs/figs/betaGrazing.png",
-       bg = "white",
-       dpi = 600,
-       height = 6.34,
-       width = 8.78,
-       limitsize = F)
-
-(beta.plotC <- ggplot(beta_f[beta_f$Group == "Composition",], 
-                      aes(x = Variable,
-                          y = Coefficient,
-                          fill = Species)) +
-    geom_hline(yintercept = 0,
-               color = "black", 
-               lty = 1,) +
-    geom_bar(position = "dodge",
-             stat = "identity",
-             color = "black",
-             width = 0.7) +
-    geom_errorbar(aes(ymin = lcl,
-                      ymax = ucl),
-                  position = position_dodge(0.7),
-                  width = 0.5,
-                  linewidth = 0.7,
-                  color = "black") +
-    scale_fill_manual(values = c("MODO" = "#C8A696", 
-                                 "GADW" = "#613323",
-                                 "NSHO" = "#AF4A05")) +
-    guides(fill = guide_legend(byrow = TRUE)) +
-    my_theme1 +
-    coord_cartesian(ylim = c(-0.025, 0.10)) +
-    labs(title = "Vegetation Composition Impacts",
-         x = NULL,
-         fill = "Type",
-         y = NULL))
-
-ggsave(beta.plotC,
-       filename = "outputs/figs/betaComposition.png",
-       bg = "white",
-       dpi = 600,
-       height = 6.34,
-       width = 13.13)
-
-(beta.plotS <- ggplot(beta_f[beta_f$Group == "Structure",], 
-                      aes(x = Variable,
-                          y = Coefficient,
-                          fill = Species)) +
-    geom_hline(yintercept = 0,
-               color = "black", 
-               lty = 1,) +
-    geom_bar(position = "dodge",
-             stat = "identity",
-             color = "black",
-             width = 0.7) +
-    geom_errorbar(aes(ymin = lcl,
-                      ymax = ucl),
-                  position = position_dodge(0.7),
-                  width = 0.5,
-                  linewidth = 0.7,
-                  color = "black") +
-    scale_fill_manual(values = c("BRBL" = "#364C59", 
-                                 "NOPI" = "#736357",
-                                 "MALL" = "#0E7B54",
-                                 "CCSP" = "#ADA6B2",
-                                 "BWTE" = "#9BAFD0")) +
-    guides(fill = guide_legend(byrow = TRUE)) +
-    my_theme1 +
-    labs(title = "Vegetation Structure Impacts",
-         x = NULL,
-         fill = "Type",
-         y = expression("Beta " (beta))))
-
-ggsave(beta.plotS,
-       filename = "outputs/figs/betaStructure.png",
-       bg = "white",
-       dpi = 600,
-       height = 9.14,
-       width = 21.88)
-
-
 # Creating Point Plot -----------------------------------------------------
 
-# I removed MODO and NSHO because they didn't respond to structure
+
 (beta_point <- ggplot(beta_f |> 
                         mutate(Species = factor(Species, levels = c("GADW", "CCSP", "BRBL", "MALL", "NOPI",
                                                                     "BWTE", "NSHO", "MODO"))), 
@@ -517,16 +403,16 @@ ggsave(beta.plotS,
                  width = .5,
                  linewidth = .5,
                  color = "black") +
-   scale_x_discrete(labels = c("Litter Cover" = "Litter\nCover",
-                               "Bare Ground Cover" = "Bare\nGround",
-                               "Litter Depth" = "Litter\nDepth",
-                               "Prior Grazing Intensity" = "Prior Grazing\nIntensity",
-                               "Days Grazed" = "Days\nGrazed",
-                               "Forb Cover" = "Forb\nCover",
-                               "Veg Height" = "Vegetation\nHeight",
-                               "Veg Density" = "Vegetation\nDensity",
-                               "Smooth Brome Cover" = "Bromus inermis\nCover",
-                               "Kentucky Bluegrass Cover" = "Poa pratensis\nCover")) +
+   scale_x_discrete(labels = c("Litter Cover" = "Litter<br>Cover",
+                               "Bare Ground Cover" = "Bare<br>Ground",
+                               "Litter Depth" = "Litter<br>Depth",
+                               "Prior Grazing Intensity" = "Prior Grazing<br>Intensity",
+                               "Days Grazed" = "Days<br>Grazed",
+                               "Forb Cover" = "Forb<br>Cover",
+                               "Veg Height" = "Vegetation<br>Height",
+                               "Visual Obstruction" = "Visual<br>Obstruction",
+                               "Smooth Brome Cover" = "*Bromus inermis*<br>Cover",
+                               "Kentucky Bluegrass Cover" = "*Poa pratensis*<br>Cover")) +
    theme(panel.grid.major = element_blank(),
          panel.grid.minor = element_blank(),
          panel.background = element_blank(), 
@@ -542,15 +428,15 @@ ggsave(beta.plotS,
          axis.title.y = element_text(family = "my_font",
                                      size = 10,
                                      color = "black"),
-         axis.text.x = element_text(family = "my_font",
-                                    size = 10, 
-                                    color = "black"),
-         axis.text.y = element_text(family = "my_font",
-                                    size = 10,
-                                    color = "black"),
+         axis.text.x = element_markdown(family = "my_font",
+                                        size = 10,
+                                        color = "black"),
+         axis.text.y = element_markdown(family = "my_font",
+                                        size = 10,
+                                        color = "black"),
          strip.text.x = element_text(family = "my_font", 
                                      size = 12, 
-                                     face = "bold", 
+                                     face = "bold.italic", 
                                      color = "black"),
          strip.background = element_blank(),
          legend.background = element_blank()) +

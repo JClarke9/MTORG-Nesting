@@ -424,7 +424,7 @@ my_theme <- theme(panel.grid.major = element_blank(),
    my_theme +
    labs(title = NULL, 
         x = NULL, 
-        y = "Vegetation Density (dm)") +
+        y = "Visual Obstruction (dm)") +
    facet_wrap(~Year, nrow = 1, ncol = 4, axes = "all", axis.labels = "margins"))
 
 (litter <- ggplot(MTORG.str,

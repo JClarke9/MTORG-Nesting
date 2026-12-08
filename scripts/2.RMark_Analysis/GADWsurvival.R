@@ -49,6 +49,9 @@ GADW.surv$Year <- factor(GADW.surv$Year,
 
 str(GADW.surv)
 
+GADW.surv$Nestling <- factor(GADW.surv$Nestling,
+                             levels = c("0", "1"))
+
 
 # Creating stage variable -------------------------------------------------
 
@@ -719,3 +722,4 @@ rm(list = ls(all = TRUE))
 cleanup(ask = FALSE)
 
  
+
